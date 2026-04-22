@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cek Data Produk</title>
+
+    <!-- Library CSV Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        input, button { padding: 8px; }
+        table { border-collapse: collapse; margin-top: 20px; width: 100%; }
+        th, td { padding: 10px; border: 1px solid #ccc; }
+        th { background: #f2f2f2; }
+    </style>
+</head>
+<body>
+
+<h2>Cek Data Berdasarkan SKU</h2>
+
+<input type="text" id="skuInput" placeholder="Masukkan SKU">
+<button onclick="cekSKU()">Cek</button>
+
+<h3>Hasil:</h3>
+<table>
+    <thead>
+        <tr id="headerRow"></tr>
+    </thead>
+    <tbody>
+        <tr id="dataRow"></tr>
+    </tbody>
+</table>
+
+<script>
+function cekSKU() {
+
+    const sku = document.getElementById("skuInput").value.trim();
+    if (!sku) {
+        alert("Masukkan SKU!");
+        return;
+    }
+
+    const url = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRZg-gJ5GnlfsDHorBgALVk1mwZCM24fOr1yyOUDHt_W7L341hME8bvLkbK1KhbzSpmhYR-S3wnyvW3/pub?output=csv";
+
+    Papa.parse(url, {
+        download: true,
+        header: true, // langsung pakai nama kolom
+        complete: function(results) {
+
+            console.log("DATA:", results.data);
+
+            let data = results.data;
+            let hasil = null;
+
+            for (let i = 0; i < data.length; i++) {
+                if (data[i]["SKU"] == sku) {
+                    hasil = data[i];
+                    break;
+                }
+            }
+
+            const headerRow = document.getElementById("headerRow");
+            const dataRow = document.getElementById("dataRow");
+
+            headerRow.innerHTML = "";
+            dataRow.innerHTML = "";
+
+            if (hasil) {
+                headerRow.innerHTML = `
+                    <th>SKU</th>
+                    <th>DESKRIPSI</th>
+                    <th>ALAMAT</th>
+                    <th>PRICE</th>
+                    <th>QTY</th>
+                `;
+
+                dataRow.innerHTML = `
+                    <td>${hasil["SKU"]}</td>
+                    <td>${hasil["DESKRIPSI"]}</td>
+                    <td>${hasil["ALAMAT"]}</td>
+                    <td>${hasil["PRICE"]}</td>
+                    <td>${hasil["QTY"]}</td>
+                `;
+            } else {
+                dataRow.innerHTML = "<td colspan='5'>SKU tidak ditemukan</td>";
+            }
+        },
+        error: function(err) {
+            alert("Gagal ambil data!");
+            console.error(err);
+        }
+    });
+}
+</script>
+
+</body>
+</html>
